@@ -54,7 +54,7 @@
     {
       "label": "Pebble: Run Unit Tests",
       "type": "shell",
-      "command": "mkdir -p build && cc -std=c11 -Wall -Wextra -Werror -DHOST_TEST -Isrc/c tests/format.c src/c/format.c -o build/test-format && build/test-format",
+      "command": "mkdir -p build && cc -std=c11 -Wall -Wextra -Werror -DHOST_TEST -Isrc/c tests/format.c src/c/format.c src/c/almanac.c -lm -o build/test-format && TZ=UTC build/test-format && node tests/tides.js",
       "group": "test",
       "problemMatcher": "$gcc"
     },

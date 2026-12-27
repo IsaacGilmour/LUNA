@@ -18,9 +18,25 @@
     "watchapp": {
       "watchface": true
     },
-    "messageKeys": [],
+    "capabilities": ["location"],
+    "usesPermissions": [
+      {
+        "name": "Location",
+        "reason": "Calculate local sunrise, sunset and find nearby tides.",
+        "required": false
+      },
+      {
+        "name": "Internet",
+        "parameters": { "domains": ["marine-api.open-meteo.com"] },
+        "reason": "Look up sea level forecasts for your approximate location.",
+        "required": false
+      }
+    ],
+    "messageKeys": ["Refresh", "Latitude", "Longitude", "Status", "Tide[16]"],
     "resources": {
-      "media": []
+      "media": [
+        { "type": "raw", "name": "LUNAR", "file": "lunar.bin" }
+      ]
     }
   }
 }
