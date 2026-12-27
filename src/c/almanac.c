@@ -1,4 +1,5 @@
 #include "almanac.h"
+#include "calendar_data.h"
 
 #ifdef HOST_TEST
 #include <math.h>
@@ -70,6 +71,56 @@ Sun sun_on_day(int day_of_year, int offset_minutes, const Almanac *data) {
   }
   float noon = 720 - data->longitude * 0.04f - eq + offset_minutes;
   return (Sun){ local_minute(noon - lo - 0.5f), local_minute(noon + lo + 0.5f) };
+}
+
+int daylight_position(Sun sun, int minutes) {
+  if (sun.rise < 0 || sun.set < 0 || sun.rise == sun.set) return -1;
+  int duration = (sun.set - sun.rise + MINUTES_IN_DAY) % MINUTES_IN_DAY;
+  int elapsed = (minutes - sun.rise + MINUTES_IN_DAY) % MINUTES_IN_DAY;
+  return elapsed <= duration ? (elapsed * 1000 + duration / 2) / duration : -1;
+}
+
+// Retain an event through its entire local date, even after the instant of
+// full moon or greatest eclipse. Copy tm values because localtime reuses them.
+static bool on_day(time_t event, const struct tm *today) {
+  const struct tm *date = localtime(&event);
+  return date->tm_year == today->tm_year && date->tm_yday == today->tm_yday;
+}
+
+static int next_index(const time_t *events, int count, time_t utc, const struct tm *today) {
+  int lo = 0, hi = count;
+  while (lo < hi) {
+    int mid = (lo + hi) / 2;
+    if (events[mid] < utc) lo = mid + 1;
+    else hi = mid;
+  }
+  if (lo > 0 && on_day(events[lo - 1], today)) --lo;
+  return lo < count ? lo : -1;
+}
+
+SkyEvents sky_events(time_t utc) {
+  SkyEvents events = {0};
+  struct tm today = *localtime(&utc);
+  if (today.tm_year < 101) return events;  // Start of the catalogue, 2001
+  int full = next_index(s_full_moons, sizeof(s_full_moons) / sizeof(time_t), utc, &today);
+  if (full >= 0) {
+    events.full = s_full_moons[full];
+    events.full_today = on_day(events.full, &today);
+    if (full > 0) {
+      int month = localtime(&events.full)->tm_mon;
+      events.blue = localtime(&s_full_moons[full - 1])->tm_mon == month;
+    }
+  }
+  int lunar = next_index(s_lunar_eclipses, sizeof(s_lunar_eclipses) / sizeof(time_t), utc, &today);
+  int solar = next_index(s_solar_eclipses, sizeof(s_solar_eclipses) / sizeof(time_t), utc, &today);
+  if (lunar >= 0 && (solar < 0 || s_lunar_eclipses[lunar] < s_solar_eclipses[solar])) {
+    events.eclipse = s_lunar_eclipses[lunar];
+    events.lunar = true;
+  } else if (solar >= 0) {
+    events.eclipse = s_solar_eclipses[solar];
+  }
+  events.eclipse_today = events.eclipse && on_day(events.eclipse, &today);
+  return events;
 }
 
 Tides next_tides(time_t utc, const Almanac *data) {

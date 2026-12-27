@@ -28,6 +28,14 @@ typedef struct {
   time_t high, low;  // UTC seconds, zero if unavailable
 } Tides;
 
+typedef struct {
+  time_t full, eclipse;
+  bool full_today, blue;
+  bool eclipse_today, lunar;
+} SkyEvents;
+
 Moon moon_at(time_t utc);
 Sun sun_on_day(int day_of_year, int offset_minutes, const Almanac *data);
+int daylight_position(Sun sun, int minutes);  // 0..1000 along the arc or -1 at night
+SkyEvents sky_events(time_t utc);
 Tides next_tides(time_t utc, const Almanac *data);

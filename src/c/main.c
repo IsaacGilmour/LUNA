@@ -4,7 +4,8 @@ enum { ALMANAC_KEY = 1 };
 static FaceView s_view;
 static Almanac s_data;
 static Sun s_sun;
-static int s_day = -1, s_offset;
+static SkyEvents s_events;
+static int s_day = -1, s_year, s_offset;
 static bool s_phone_ready;
 
 static void request_forecast(void) {
@@ -20,21 +21,25 @@ static void connected(bool online) {
   if (online) request_forecast();
 }
 
-static void update(const struct tm *now, time_t utc) {
+static void update(const struct tm *local, time_t utc) {
+  struct tm now = *local;
   bool use_24h = clock_is_24h_style();
-  if (s_day != now->tm_yday || s_offset != now->tm_gmtoff) {
+  if (s_day != now.tm_yday || s_year != now.tm_year || s_offset != now.tm_gmtoff) {
     bool refresh = s_day >= 0;
-    s_day = now->tm_yday;
-    s_offset = now->tm_gmtoff;
+    s_day = now.tm_yday;
+    s_year = now.tm_year;
+    s_offset = now.tm_gmtoff;
     s_sun = s_data.located ? sun_on_day(s_day, s_offset / 60, &s_data) : (Sun){-1, -1};
+    s_events = sky_events(utc);
     if (refresh) request_forecast();
   }
-  format_time(&s_view.text, now, use_24h);
+  format_time(&s_view.text, &now, use_24h);
+  s_view.daylight = daylight_position(s_sun, now.tm_hour * 60 + now.tm_min);
   s_view.moon = moon_at(utc);
   s_view.south = s_data.latitude < 0;
   Tides tides = next_tides(utc, &s_data);
   s_view.high_first = tides.high && (!tides.low || tides.high < tides.low);
-  format_almanac(&s_view.text, s_sun, tides, s_view.moon, use_24h);
+  format_almanac(&s_view.text, s_sun, tides, s_view.moon, s_events, use_24h);
   layer_mark_dirty(s_view.layer);
 }
 

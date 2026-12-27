@@ -5,17 +5,40 @@ calculates the phase in UTC, reverses the ink at the curved shadow edge and
 rotates the lunar view 180° for southern latitudes. This is a conventional
 hemisphere view. The Moon's tilt in the local sky will vary.
 
-* The upper pair shows today's sunrise on the left and sunset on the right.
-  The date appears instead when the location is unknown or the sun does
-  not cross the horizon.
-* The centre clock follows the system 12/24-hour setting. Small event times
+* The date sits between sunrise on the left and sunset on the right. A sun
+  moves along the arc once a minute. The solid segment shows elapsed daylight
+  and the dotted segment shows remaining daylight. At night the arc is dotted
+  and the sun disappears. If the location is unknown or the sun never crosses
+  the horizon, only the date and weekday remain in this area.
+* The Roboto clock follows the system 12/24-hour setting. Small event times
   use `a` and `p` in 12-hour mode. All times use the watch's time zone.
+  The current lunar phase and illuminated percentage appear under the clock.
 * HIGH and LOW show the next estimated high and low water within 24 hours,
   including events after midnight. The chevron over the waves points up
   when high water comes next and down when low water comes next. A dash
-  means one event is missing. With neither event available, the dial shows
-  the lunar phase and illuminated percentage.
-* The battery symbol and percentage appear only below 15% reported charge.
+  means one event is missing. Without either event the tide row disappears.
+* The battery symbol and percentage replace the weekday only below 15%
+  reported charge. The date stays in place.
+
+## Lunar calendar
+
+The first line below the tides gives the next full moon and its local date.
+On that date it shows the month's name and the local time of full moon,
+even after the peak has passed. January through December use Wolf, Snow,
+Worm, Pink, Flower, Strawberry, Buck, Sturgeon, Harvest, Hunter, Beaver
+and Cold. September uses the fixed monthly name Harvest.
+
+A **Blue Moon** is the second full moon in one local calendar month. It
+appears as Blue Moon in the upcoming list. On the day itself, the phase
+line says Blue Moon while the calendar still shows the monthly name and
+time. For example, 31 December 2028 in the UK is both a Cold Moon and a
+Blue Moon, with a lunar eclipse that day.
+
+The last line shows the next solar or lunar eclipse worldwide, including
+penumbral lunar eclipses. It reads “today” on the local date of greatest
+eclipse. Visibility at the wearer's location is not calculated. The offline
+tables in `src/c/calendar_data.h` cover events from 2001 through the
+signed 32-bit watch time limit in January 2038.
 
 **Use official local tide tables for navigation.** Moonwake estimates turns
 from hourly modelled sea levels on a roughly 8 km grid. Harbour geometry,
@@ -48,6 +71,12 @@ clears the cache. The time and lunar phase always work offline.
   *Astronomical Algorithms*. The solar calculation follows
   [NOAA's solar equations](https://gml.noaa.gov/grad/solcalc/solareqns.PDF)
   with a 90.833° zenith and a level horizon.
+* The calendar uses the full moon column from [NASA's phase tables](https://eclipse.gsfc.nasa.gov/phase/phases2001.html)
+  and Fred Espenak and Jean Meeus's NASA catalogues of
+  [solar](https://eclipse.gsfc.nasa.gov/SEcat5/SE2001-2100.html) and
+  [lunar](https://eclipse.gsfc.nasa.gov/LEcat5/LE2001-2100.html) eclipses.
+  Eclipse times are converted from dynamical to universal time using
+  each record's ΔT. The watch converts these instants to local dates.
 * [Open-Meteo Marine Weather API](https://open-meteo.com/en/docs/marine-weather-api)
   data is used under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
   Tide estimates use Météo-France SMOC currents and tides, generated using

@@ -6,6 +6,7 @@ typedef struct {
   Layer *layer;
   FaceText text;
   Moon moon;
+  int daylight;
   bool south, high_first;
 } FaceView;
 
