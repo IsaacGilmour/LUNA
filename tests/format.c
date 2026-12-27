@@ -31,12 +31,13 @@ static void test_calendar(void) {
     SkyEvents next = sky_events(first);
     assert(!next.full_today && !next.blue && localtime(&next.full)->tm_mon == month);
     format_almanac(&text, (Sun){0}, (Tides){0}, moon_at(first), next, true);
-    assert(strstr(text.full, names[month]) == text.full);
+    assert(!*text.full && !*text.eclipse);
+    assert(!strchr(text.phase, '%'));
     SkyEvents on_day = sky_events(next.full);
     assert(on_day.full_today && on_day.full == next.full);
     format_almanac(&text, (Sun){0}, (Tides){0}, moon_at(next.full), on_day, true);
     assert(strstr(text.full, names[month]) == text.full);
-    assert(!strcmp(text.phase, "Full Moon  100%"));
+    assert(!strcmp(text.phase, "Full Moon"));
   }
 
   // 31 December 2028 is a second full moon and the peak of a lunar eclipse.
@@ -44,17 +45,21 @@ static void test_calendar(void) {
   SkyEvents before = sky_events(peak - 86400);
   assert(before.full == peak && before.blue && !before.full_today);
   format_almanac(&text, (Sun){0}, (Tides){0}, moon_at(peak - 86400), before, true);
-  assert(!strcmp(text.full, "Blue Moon  31 Dec"));
-  assert(!strcmp(text.eclipse, "Lunar eclipse  31 Dec"));
+  assert(!*text.full && !*text.eclipse);
+  assert(!strcmp(text.phase, "Waxing gibbous"));
   SkyEvents today = sky_events(peak + 6 * 3600);
   assert(today.full_today && today.blue && today.lunar && today.eclipse_today);
   format_almanac(&text, (Sun){0}, (Tides){0}, moon_at(peak), today, false);
   assert(!strcmp(text.full, "Cold Moon  4:48p"));
-  assert(!strcmp(text.phase, "Blue Moon  100%"));
-  assert(!strcmp(text.eclipse, "Lunar eclipse  today"));
+  assert(!strcmp(text.phase, "Blue Moon"));
+  assert(!strcmp(text.eclipse, "Lunar eclipse today"));
   SkyEvents tomorrow = sky_events(peak + 8 * 3600);
   assert(!tomorrow.full_today && !tomorrow.blue && tomorrow.full > peak);
   assert(!tomorrow.eclipse_today && !tomorrow.lunar && tomorrow.eclipse > peak);
+  // The labels must clear at midnight even if the disc still rounds to 100%.
+  format_almanac(&text, (Sun){0}, (Tides){0}, moon_at(peak + 8 * 3600), tomorrow, true);
+  assert(!*text.full && !*text.eclipse);
+  assert(!strcmp(text.phase, "Waning gibbous"));
 
   // The same event in UTC+8 falls on 1 January, so it is a Wolf Moon.
   assert(setenv("TZ", "UTC-8", 1) == 0);
@@ -63,6 +68,9 @@ static void test_calendar(void) {
   assert(today.full_today && !today.blue && today.eclipse_today);
   format_almanac(&text, (Sun){0}, (Tides){0}, moon_at(peak), today, true);
   assert(!strcmp(text.full, "Wolf Moon  00:48"));
+  time_t prior = peak - 3600;
+  format_almanac(&text, (Sun){0}, (Tides){0}, moon_at(prior), sky_events(prior), true);
+  assert(!*text.full && !*text.eclipse);
   assert(setenv("TZ", "UTC", 1) == 0);
   tzset();
 }
@@ -121,15 +129,18 @@ int main(void) {
   format_almanac(&text, (Sun){0, 1439}, events, first, (SkyEvents){0}, true);
   assert(!strcmp(text.rise, "00:00") && !strcmp(text.set, "23:59"));
   assert(!strcmp(text.high, "00:00") && !strcmp(text.low, "05:17"));
+  assert(!strcmp(text.phase, "First quarter"));
   events = next_tides((midnight + 1) * 60, &data);
   format_almanac(&text, (Sun){0, 1439}, events, full, sky_events(1713916140), false);
   assert(!strcmp(text.high, "12:00p") && !strcmp(text.low, "5:17a"));
   assert(!strcmp(text.rise, "12:00a") && !strcmp(text.set, "11:59p"));
-  assert(!strcmp(text.phase, "Full Moon  100%"));
+  assert(!strcmp(text.phase, "Full Moon"));
+  assert(!strcmp(text.full, "Pink Moon  11:49p"));
+  assert(!*text.eclipse);
   events = next_tides((midnight + 1442) * 60, &data);
   format_almanac(&text, (Sun){-1, -1}, events, eclipse, sky_events(1712600460), true);
   assert(!*text.rise && !*text.set && !*text.high && !*text.low);
-  assert(!strcmp(text.phase, "New moon  0%"));
-  assert(!strcmp(text.eclipse, "Solar eclipse  today"));
-  assert(!strcmp(text.full, "Pink Moon  23 Apr"));
+  assert(!strcmp(text.phase, "New moon"));
+  assert(!strcmp(text.eclipse, "Solar eclipse today"));
+  assert(!*text.full);
 }

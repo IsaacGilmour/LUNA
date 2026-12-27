@@ -12,31 +12,28 @@ hemisphere view. The Moon's tilt in the local sky will vary.
   the horizon, only the date and weekday remain in this area.
 * The Roboto clock follows the system 12/24-hour setting. Small event times
   use `a` and `p` in 12-hour mode. All times use the watch's time zone.
-  The current lunar phase and illuminated percentage appear under the clock.
+  The current lunar phase appears under the clock.
 * HIGH and LOW show the next estimated high and low water within 24 hours,
-  including events after midnight. The chevron over the waves points up
-  when high water comes next and down when low water comes next. A dash
-  means one event is missing. Without either event the tide row disappears.
+  including events after midnight. They line up with sunrise and sunset.
+  A dash means one event is missing. Without either event the tide row disappears.
 * The battery symbol and percentage replace the weekday only below 15%
   reported charge. The date stays in place.
 
 ## Lunar calendar
 
-The first line below the tides gives the next full moon and its local date.
-On that date it shows the month's name and the local time of full moon,
-even after the peak has passed. January through December use Wolf, Snow,
-Worm, Pink, Flower, Strawberry, Buck, Sturgeon, Harvest, Hunter, Beaver
-and Cold. September uses the fixed monthly name Harvest.
+The monthly name and peak time appear only on the local day of the full
+moon. The label stays until midnight, even after the peak has passed.
+January through December use Wolf, Snow, Worm, Pink, Flower, Strawberry,
+Buck, Sturgeon, Harvest, Hunter, Beaver and Cold.
 
-A **Blue Moon** is the second full moon in one local calendar month. It
-appears as Blue Moon in the upcoming list. On the day itself, the phase
-line says Blue Moon while the calendar still shows the monthly name and
+A **Blue Moon** is the second full moon in one local calendar month. On
+that day the phase line says Blue Moon while the calendar shows the monthly name and
 time. For example, 31 December 2028 in the UK is both a Cold Moon and a
 Blue Moon, with a lunar eclipse that day.
 
-The last line shows the next solar or lunar eclipse worldwide, including
-penumbral lunar eclipses. It reads “today” on the local date of greatest
-eclipse. Visibility at the wearer's location is not calculated. The offline
+An eclipse notice appears only on the local date of greatest eclipse.
+It covers worldwide solar and lunar eclipses, including penumbral lunar
+eclipses. Visibility at the wearer's location is not calculated. The offline
 tables in `src/c/calendar_data.h` cover events from 2001 through the
 signed 32-bit watch time limit in January 2038.
 

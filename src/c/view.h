@@ -7,7 +7,7 @@ typedef struct {
   FaceText text;
   Moon moon;
   int daylight;
-  bool south, high_first;
+  bool south;
 } FaceView;
 
 void view_create(FaceView *view, Window *window);

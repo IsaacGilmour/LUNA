@@ -38,7 +38,6 @@ static void update(const struct tm *local, time_t utc) {
   s_view.moon = moon_at(utc);
   s_view.south = s_data.latitude < 0;
   Tides tides = next_tides(utc, &s_data);
-  s_view.high_first = tides.high && (!tides.low || tides.high < tides.low);
   format_almanac(&s_view.text, s_sun, tides, s_view.moon, s_events, use_24h);
   layer_mark_dirty(s_view.layer);
 }

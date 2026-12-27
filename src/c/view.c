@@ -1,6 +1,9 @@
 #include "view.h"
 
-enum { SIDE = 260, LEFT = 77, RIGHT = 183, ARC_HALF = 75 };
+enum {
+  SIDE = 260, ARC_HALF = 75, LEFT = SIDE / 2 - ARC_HALF, RIGHT = SIDE / 2 + ARC_HALF,
+  CLOCK_CENTER = 113
+};
 // Orthographic near side of the Moon, four reflectance levels per pixel.
 static uint8_t s_surface[SIDE * SIDE / 4];
 
@@ -21,8 +24,8 @@ static int arc_y(int x) {
 }
 
 static void daylight_arc(GContext *ctx, int daylight) {
-  int start = SIDE / 2 - ARC_HALF;
-  int end = SIDE / 2 + ARC_HALF;
+  int start = LEFT;
+  int end = RIGHT;
   int marker = start + (daylight * (end - start) + 500) / 1000;
   graphics_context_set_stroke_width(ctx, 1);
   graphics_context_set_fill_color(ctx, GColorWhite);
@@ -55,21 +58,23 @@ static void daylight_arc(GContext *ctx, int daylight) {
   graphics_context_set_stroke_width(ctx, 1);
 }
 
-static void tide_icon(GContext *ctx, bool rising) {
-  // Two small waves and a chevron pointing up toward high or down toward low.
-  graphics_context_set_stroke_color(ctx, GColorCyan);
-  graphics_context_set_stroke_width(ctx, 1);
-  for (int i = 0; i < 3; ++i) {
-    int tip = (rising ? 165 : 171) + i;
-    int wing = tip + (rising ? 6 : -6);
-    line(ctx, 123, wing, 129, tip);
-    line(ctx, 130, tip, 136, wing);
-  }
-  static const int8_t wave[] = {0, 1, 2, 2, 1, 0, -1, -2, -2, -1};
-  for (int x = 0; x < 21; ++x) {
-    int y = 179 + wave[x % 10];
-    line(ctx, 119+x, y, 119+x, y+1);
-    line(ctx, 119+x, y+6, 119+x, y+7);
+// Enlarge the 49px system Roboto mask by 7/6 before applying the lunar ink.
+// Work from the outside in on both axes so the source never needs a copy.
+// This entire 176 x 48 rectangle lies inside the stationary round display.
+static void enlarge_clock(GBitmap *fb) {
+  for (int dy = 23; dy >= 0; --dy) {
+    int sy = (dy * 6 + 3) / 7;
+    for (int half = 0; half < 2; ++half) {
+      int y = half ? CLOCK_CENTER + dy : CLOCK_CENTER - 1 - dy;
+      int src_y = half ? CLOCK_CENTER + sy : CLOCK_CENTER - 1 - sy;
+      uint8_t *dst = gbitmap_get_data_row_info(fb, y).data;
+      const uint8_t *src = gbitmap_get_data_row_info(fb, src_y).data;
+      for (int dx = 87; dx >= 0; --dx) {
+        int sx = (dx * 6 + 3) / 7;
+        dst[SIDE / 2 + dx] = src[SIDE / 2 + sx];
+        dst[SIDE / 2 - 1 - dx] = src[SIDE / 2 - 1 - sx];
+      }
+    }
   }
 }
 
@@ -80,8 +85,8 @@ static void details(GContext *ctx, const FaceView *view) {
   graphics_context_set_stroke_color(ctx, GColorWhite);
   if (*text->rise) {
     daylight_arc(ctx, view->daylight);
-    label(ctx, text->rise, FONT_KEY_GOTHIC_24_BOLD, 55, 50, 68);
-    label(ctx, text->set, FONT_KEY_GOTHIC_24_BOLD, 205, 50, 68);
+    label(ctx, text->rise, FONT_KEY_GOTHIC_24_BOLD, LEFT, 50, 68);
+    label(ctx, text->set, FONT_KEY_GOTHIC_24_BOLD, RIGHT, 50, 68);
   }
   if (*text->battery) {
     graphics_context_set_stroke_width(ctx, 1);
@@ -95,18 +100,23 @@ static void details(GContext *ctx, const FaceView *view) {
     label(ctx, text->weekday, FONT_KEY_GOTHIC_18_BOLD, 130, 29, 68);
   }
   label(ctx, text->date, FONT_KEY_GOTHIC_24_BOLD, 130, 50, 78);
-  label(ctx, text->clock, FONT_KEY_ROBOTO_BOLD_SUBSET_49, 130, 76, 238);
-  label(ctx, text->phase, FONT_KEY_GOTHIC_18_BOLD, 130, 130, 222);
+  label(ctx, text->clock, FONT_KEY_ROBOTO_BOLD_SUBSET_49, 130, CLOCK_CENTER - 32, 238);
+  label(ctx, text->phase, FONT_KEY_GOTHIC_18_BOLD, 130, 139, 222);
   bool has_tides = *text->high || *text->low;
   if (has_tides) {
-    label(ctx, "HIGH", FONT_KEY_GOTHIC_18_BOLD, LEFT, 156, 70);
-    label(ctx, "LOW", FONT_KEY_GOTHIC_18_BOLD, RIGHT, 156, 70);
-    tide_icon(ctx, view->high_first);
-    label(ctx, *text->high ? text->high : "--", FONT_KEY_GOTHIC_24_BOLD, LEFT, 172, 84);
-    label(ctx, *text->low ? text->low : "--", FONT_KEY_GOTHIC_24_BOLD, RIGHT, 172, 84);
+    label(ctx, "HIGH", FONT_KEY_GOTHIC_18_BOLD, LEFT, 159, 70);
+    label(ctx, "LOW", FONT_KEY_GOTHIC_18_BOLD, RIGHT, 159, 70);
+    label(ctx, *text->high ? text->high : "--", FONT_KEY_GOTHIC_24_BOLD, LEFT, 175, 84);
+    label(ctx, *text->low ? text->low : "--", FONT_KEY_GOTHIC_24_BOLD, RIGHT, 175, 84);
   }
-  label(ctx, text->full, FONT_KEY_GOTHIC_18_BOLD, 130, has_tides ? 200 : 170, 188);
-  label(ctx, text->eclipse, FONT_KEY_GOTHIC_18_BOLD, 130, has_tides ? 218 : 192, 152);
+  int event_y = has_tides ? 201 : 173;
+  if (*text->full) {
+    label(ctx, text->full, FONT_KEY_GOTHIC_18_BOLD, 130, event_y, 188);
+    event_y += 18;
+  }
+  if (*text->eclipse) {
+    label(ctx, text->eclipse, FONT_KEY_GOTHIC_18_BOLD, 130, event_y, 152);
+  }
 }
 
 static uint8_t surface(int x, int y, bool lit) {
@@ -130,6 +140,7 @@ static void draw(Layer *layer, GContext *ctx) {
   GPoint origin = layer_convert_point_to_screen(layer, GPointZero);
   GBitmap *fb = graphics_capture_frame_buffer(ctx);
   if (!fb) return;
+  if (!origin.x && !origin.y) enlarge_clock(fb);
   bool right_lit = view->moon.waxing != view->south;
   for (int y = 0; y < SIDE; ++y) {
     int screen_y = y + origin.y;
@@ -146,8 +157,6 @@ static void draw(Layer *layer, GContext *ctx) {
       uint8_t mask = row.data[sx];
       if (mask == GColorBlackARGB8) {
         row.data[sx] = view->south ? surface(SIDE-1-x, SIDE-1-y, lit) : surface(x, y, lit);
-      } else if (mask == GColorCyanARGB8) {
-        row.data[sx] = lit ? GColorMidnightGreenARGB8 : GColorElectricBlueARGB8;
       } else if (mask == GColorYellowARGB8) {
         row.data[sx] = lit ? GColorChromeYellowARGB8 : GColorIcterineARGB8;
       } else if (mask == GColorRedARGB8) {

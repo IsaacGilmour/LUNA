@@ -41,22 +41,14 @@ static void format_calendar(FaceText *text, SkyEvents events, bool use_24h) {
     "Buck", "Sturgeon", "Harvest", "Hunter", "Beaver", "Cold"
   };
   text->full[0] = text->eclipse[0] = '\0';
-  char when[16];
-  if (events.full) {
+  if (events.full_today) {
     const struct tm *date = localtime(&events.full);
-    const char *name = names[date->tm_mon];
-    if (events.full_today) {
-      event_time(when, date->tm_hour * 60 + date->tm_min, use_24h);
-    } else {
-      if (events.blue) name = "Blue";
-      strftime(when, sizeof(when), "%d %b", date);
-    }
-    snprintf(text->full, sizeof(text->full), "%s Moon  %s", name, when);
+    char when[7];
+    event_time(when, date->tm_hour * 60 + date->tm_min, use_24h);
+    snprintf(text->full, sizeof(text->full), "%s Moon  %s", names[date->tm_mon], when);
   }
-  if (events.eclipse) {
-    strftime(when, sizeof(when), "%d %b", localtime(&events.eclipse));
-    snprintf(text->eclipse, sizeof(text->eclipse), "%s eclipse  %s",
-             events.lunar ? "Lunar" : "Solar", events.eclipse_today ? "today" : when);
+  if (events.eclipse_today) {
+    snprintf(text->eclipse, sizeof(text->eclipse), "%s eclipse today", events.lunar ? "Lunar" : "Solar");
   }
 }
 
@@ -69,9 +61,8 @@ void format_almanac(FaceText *text, Sun sun, Tides tides, Moon moon, SkyEvents e
   format_calendar(text, events, use_24h);
   unsigned lit = ((65535 - moon.cosine) * 100 + 65535) / 131070;
   const char *name;
-  // A rounded 100% can span adjacent dates. Only name the actual full day.
-  if (lit == 100 && events.full && !events.full_today) lit = 99;
-  if (events.full_today || lit == 100) {
+  // Near-full illumination can span adjacent dates. Use the local calendar.
+  if (events.full_today) {
     name = events.blue ? "Blue Moon" : "Full Moon";
   } else if (lit == 0) {
     name = "New moon";
@@ -82,5 +73,5 @@ void format_almanac(FaceText *text, Sun sun, Tides tides, Moon moon, SkyEvents e
   } else {
     name = moon.waxing ? "Waxing gibbous" : "Waning gibbous";
   }
-  snprintf(text->phase, sizeof(text->phase), "%s  %u%%", name, lit);
+  snprintf(text->phase, sizeof(text->phase), "%s", name);
 }
