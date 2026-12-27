@@ -1,5 +1,5 @@
 {
-  "name": "my-next-watchface",
+  "name": "luna",
   "author": "igilmour",
   "version": "1.0.0",
   "keywords": [
@@ -8,7 +8,7 @@
   "private": true,
   "dependencies": {},
   "pebble": {
-    "displayName": "Moonwake",
+    "displayName": "LUNA",
     "uuid": "248896e4-3194-4318-b2ff-a9aad76957e1",
     "sdkVersion": "3",
     "enableMultiJS": true,

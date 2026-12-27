@@ -5,7 +5,7 @@ var busy = false;
 function send(message) {
   busy = false;
   Pebble.sendAppMessage(message, null, function () {
-    console.log('Moonwake: watch did not receive the almanac');
+    console.log('LUNA: watch did not receive the almanac');
   });
 }
 
@@ -19,7 +19,7 @@ function forecast(position) {
     '&past_days=1&forecast_days=4&cell_selection=sea';
 
   function unavailable() {
-    console.log('Moonwake: using cached tides if still local');
+    console.log('LUNA: using cached tides if still local');
     send(message);
   }
   function loaded() {
@@ -29,7 +29,7 @@ function forecast(position) {
                               Math.floor(Date.now() / 60000));
       for (var i = 0; i < times.length; ++i) message[keys.Tide + i] = times[i];
       message.Status = 1;
-      console.log('Moonwake: received ' + times.length + ' tide estimates');
+      console.log('LUNA: received ' + times.length + ' tide estimates');
     } catch (err) {
       return unavailable();
     }
@@ -55,7 +55,7 @@ function refresh() {
     // Also signal JS readiness on a temporary failure, so the watch can ask
     // again on reconnection. Only permission denial clears the saved fix.
     send({ Status: err.code === 1 ? -1 : -2 });
-    console.log('Moonwake: location unavailable');
+    console.log('LUNA: location unavailable');
   }
   try {
     navigator.geolocation.getCurrentPosition(forecast, noLocation,

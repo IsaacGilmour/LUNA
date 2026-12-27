@@ -1,6 +1,6 @@
-# Moonwake for Pebble Round 2
+# LUNA for Pebble Round 2
 
-Moonwake fills Gabbro's 260 × 260 round screen with the Moon. The watch
+LUNA fills Gabbro's 260 × 260 round screen with the Moon. The watch
 calculates the phase in UTC, reverses the ink at the curved shadow edge and
 rotates the lunar view 180° for southern latitudes. This is a conventional
 hemisphere view. The Moon's tilt in the local sky will vary.
@@ -37,7 +37,7 @@ eclipses. Visibility at the wearer's location is not calculated. The offline
 tables in `src/c/calendar_data.h` cover events from 2001 through the
 signed 32-bit watch time limit in January 2038.
 
-**Use official local tide tables for navigation.** Moonwake estimates turns
+**Use official local tide tables for navigation.** LUNA estimates turns
 from hourly modelled sea levels on a roughly 8 km grid. Harbour geometry,
 estuaries, weather and small or double tides can significantly affect the
 result. The times are interpolated estimates, even when shown to the minute.
@@ -83,7 +83,7 @@ clears the cache. The time and lunar phase always work offline.
 
 ## Start an independent watchface
 
-Moonwake already has its own UUID. To create a different face, run the
+LUNA already has its own UUID. To create a different face, run the
 following from the original template root in WSL with Python 3.9+ and Git 2.28+.
 
 ```sh
