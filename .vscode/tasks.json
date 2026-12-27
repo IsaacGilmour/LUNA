@@ -1,0 +1,87 @@
+{
+  "version": "2.0.0",
+  "options": {
+    "cwd": "${workspaceFolder}",
+    "shell": { "executable": "/bin/bash", "args": ["-c"] },
+    "env": { "PATH": "${env:HOME}/.local/bin:${env:PATH}" }
+  },
+  "presentation": { "reveal": "always", "panel": "shared", "echo": true },
+  "tasks": [
+    {
+      "label": "Pebble: Build",
+      "type": "shell",
+      "command": "pebble build",
+      "problemMatcher": "$gcc"
+    },
+    {
+      "label": "Pebble: Build and Run",
+      "type": "shell",
+      "command": "pebble build && pebble install --emulator gabbro",
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": "$gcc"
+    },
+    {
+      "label": "Pebble: Capture Screenshot",
+      "type": "shell",
+      "command": "pebble screenshot --no-open --emulator gabbro preview.png",
+      "problemMatcher": []
+    },
+    {
+      "label": "Pebble: Build, Run and Preview",
+      "type": "shell",
+      "command": "pebble build && pebble install --emulator gabbro && sleep 3 && pebble screenshot --no-open --emulator gabbro preview.png",
+      "problemMatcher": "$gcc"
+    },
+    {
+      "label": "Pebble: View Logs",
+      "type": "shell",
+      "command": "pebble logs --emulator gabbro",
+      "presentation": { "panel": "dedicated", "reveal": "always" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Pebble: Clean",
+      "type": "shell",
+      "command": "pebble clean",
+      "problemMatcher": []
+    },
+    {
+      "label": "Pebble: Analyse Memory",
+      "type": "shell",
+      "command": "pebble analyze-size",
+      "problemMatcher": []
+    },
+    {
+      "label": "Pebble: Run Unit Tests",
+      "type": "shell",
+      "command": "mkdir -p build && cc -std=c11 -Wall -Wextra -Werror -DHOST_TEST -Isrc/c tests/format.c src/c/format.c -o build/test-format && build/test-format",
+      "group": "test",
+      "problemMatcher": "$gcc"
+    },
+    {
+      "label": "Pebble: Install on Physical Watch",
+      "type": "shell",
+      "command": "pebble build && pebble install --cloudpebble",
+      "problemMatcher": "$gcc"
+    },
+    {
+      "label": "Pebble: Physical Watch Logs",
+      "type": "shell",
+      "command": "pebble logs --cloudpebble",
+      "presentation": { "panel": "dedicated", "reveal": "always" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Pebble: Physical Watch Screenshot",
+      "type": "shell",
+      "command": "pebble screenshot --cloudpebble --no-open physical-preview.png",
+      "problemMatcher": []
+    },
+    {
+      "label": "Pebble: Check Account Login",
+      "type": "shell",
+      "command": "pebble login --status",
+      "problemMatcher": []
+    }
+  ]
+}

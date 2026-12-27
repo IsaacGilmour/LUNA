@@ -1,0 +1,27 @@
+{
+  "version": 4,
+  "env": {
+    "pebbleSdk": "${env:HOME}/.local/share/pebble-sdk/SDKs/current"
+  },
+  "configurations": [
+    {
+      "name": "Gabbro",
+      "compilerPath": "${pebbleSdk}/toolchain/arm-none-eabi/bin/arm-none-eabi-gcc",
+      "compilerArgs": ["-mcpu=cortex-m3", "-mthumb"],
+      "intelliSenseMode": "linux-gcc-arm",
+      "cStandard": "c99",
+      "includePath": [
+        "${workspaceFolder}/src/c",
+        "${workspaceFolder}/build/include",
+        "${workspaceFolder}/build/gabbro",
+        "${pebbleSdk}/sdk-core/pebble/gabbro/include"
+      ],
+      "defines": [
+        "RELEASE", "_TIME_H_", "time_t=long", "PBL_SDK_3",
+        "PBL_PLATFORM_GABBRO", "PBL_COLOR", "PBL_ROUND",
+        "PBL_MICROPHONE", "PBL_HEALTH", "PBL_COMPASS", "PBL_TOUCH",
+        "PBL_DISPLAY_WIDTH=260", "PBL_DISPLAY_HEIGHT=260"
+      ]
+    }
+  ]
+}

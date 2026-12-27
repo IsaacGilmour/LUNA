@@ -1,0 +1,37 @@
+# Pebble SDK and Waf
+/build/
+.lock-waf*
+.waf-*/
+.wafpickle-*
+*.pbw
+*.pbl
+*.o
+*.elf
+*.map
+/compile_commands.json
+
+# Local captures. Keep the curated image in docs/images/.
+/preview.png
+/physical-preview.png
+
+# Dependencies and caches
+node_modules/
+__pycache__/
+*.py[cod]
+.cache/
+.pytest_cache/
+.venv/
+.vscode/ipch/
+.vscode/*.db*
+
+# Local environment and editor files
+.env
+.env.*
+!.env.example
+*.log
+*.tmp
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
